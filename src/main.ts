@@ -495,9 +495,16 @@ function rebuildStrategicGraph(): void {
 function drawStrategicGraph(): void {
   const context = strategicGraphContext;
   if (!context) return;
-  const pixelRatio = Math.max(1, window.devicePixelRatio || 1);
   const width = Math.max(1, Math.floor(viewWidth));
   const height = Math.max(1, Math.floor(viewHeight));
+  // Keep the overlay canvas within a predictable memory budget on high-DPI devices.
+  // A 2-megapixel cap prevents phones from allocating needlessly huge backing stores.
+  const maxCanvasPixels = 2_000_000;
+  const pixelRatio = Math.max(0.5, Math.min(
+    1.5,
+    window.devicePixelRatio || 1,
+    Math.sqrt(maxCanvasPixels / (width * height)),
+  ));
   if (strategicGraphCanvas.width !== Math.floor(width * pixelRatio) ||
       strategicGraphCanvas.height !== Math.floor(height * pixelRatio)) {
     strategicGraphCanvas.width = Math.floor(width * pixelRatio);
