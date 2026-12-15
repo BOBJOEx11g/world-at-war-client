@@ -217,7 +217,7 @@ export class WebGLMapRenderer {
   private selectionBorderCount = 0;
 
   constructor(canvas: HTMLCanvasElement) {
-    const gl = canvas.getContext("webgl", { alpha: true, antialias: false, powerPreference: "high-performance" });
+    const gl = canvas.getContext("webgl", { alpha: true, antialias: false, powerPreference: "default" });
     if (!gl) throw new Error("WebGL is unavailable on this device or browser.");
     this.canvas = canvas;
     this.gl = gl;
@@ -366,7 +366,13 @@ export class WebGLMapRenderer {
   }
 
   resize(width: number, height: number): void {
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    // Cap backing-store memory on high-DPI and large displays.
+    const maxCanvasPixels = 2_000_000;
+    const ratio = Math.max(0.5, Math.min(
+      1.5,
+      window.devicePixelRatio || 1,
+      Math.sqrt(maxCanvasPixels / (width * height)),
+    ));
     const pixelWidth = Math.max(1, Math.round(width * ratio));
     const pixelHeight = Math.max(1, Math.round(height * ratio));
     if (this.canvas.width !== pixelWidth || this.canvas.height !== pixelHeight) {
